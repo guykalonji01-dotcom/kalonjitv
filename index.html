@@ -395,7 +395,8 @@ $('#dx').addEventListener('click',()=>dlg.close());
 
 const render=()=>{drawTop();drawVids();drawVault();drawGal();drawArts();};
 render();
-fetch('content.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d){C=Object.assign(C,d);render();formState();}}).catch(()=>{});
+let lastFeed=null;
+fetch('content.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d){C=Object.assign(C,d);if(lastFeed)mergeFeed(lastFeed);markLive();render();formState();}}).catch(()=>{});
 
 /* formulaire « Nous écrire » : envoyé à la base de messages quand elle est branchée (réglage dans l'admin) */
 const msgApi=()=>((C.settings&&C.settings.messagesApi)||'').replace(/\/+$/,'');
@@ -428,7 +429,7 @@ $('#iosx').addEventListener('click',()=>$('#ios').close());
 addEventListener('appinstalled',()=>inst.classList.remove('on'));
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 $('#copyurl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://guykalonji01-dotcom.github.io/kalonjitv/');$('#copied').textContent='Lien copié !'}catch(e){$('#copied').textContent='guykalonji01-dotcom.github.io/kalonjitv'}});
-/* direct et compte à rebours : live.json est mis à jour toutes les 5 min par GitHub, ou depuis l'espace admin */
+/* direct, compte à rebours et dernières émissions : mis à jour en temps réel par la fonction Supabase « youtube » */
 let L={state:'none'},tick=null;
 const hosted=location.protocol==='https:'&&(location.hostname.endsWith(SITE_DOMAIN)||location.hostname.endsWith('github.io'));
 const pad=n=>String(n).padStart(2,'0');
@@ -462,9 +463,38 @@ const stale=(d,mod)=>{const now=Date.now(),H=3600e3;
   if(d.state==='live'){const t=d.start?Date.parse(d.start):mod;return t&&now-t>4*H;}
   if(d.state==='upcoming'&&d.start)return now-Date.parse(d.start)>3*H;
   return false;};
-const pollLive=()=>fetch('live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json().then(d=>[d,Date.parse(r.headers.get('last-modified')||'')||0]):[null,0]).then(([d,mod])=>{
-  if(!d)return;if(stale(d,mod))d={state:'none'};const k=JSON.stringify(d);if(k!==JSON.stringify(L)){L=d;drawLive();}}).catch(()=>{});
-drawLive();pollLive();setInterval(pollLive,60000);
+/* source principale : la fonction Supabase « youtube » (vérifie YouTube en temps réel) ;
+   live.json garde la main quand l'admin a forcé un direct, et sert de secours si la fonction ne répond pas */
+const ytApi=()=>msgApi()?msgApi()+'/youtube':'';
+const getJ=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json().then(d=>[d,Date.parse(r.headers.get('last-modified')||'')||0]):[null,0]).catch(()=>[null,0]);
+const fmtV=n=>{n=+n||0;if(!n)return '';if(n>=1e6)return (n/1e6).toFixed(1).replace('.0','').replace('.',',')+'M';if(n>=1e3)return Math.round(n/1e3)+'K';return String(n);};
+const fmtD=iso=>{try{const d=new Date(iso);let t=d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});return d.getDate()===1?t.replace(/^1 /,'1er '):t}catch(e){return ''}};
+let liveId='';
+const markLive=()=>{let ch=false;C.videos.forEach(v=>{
+  if(v.id===liveId&&v.d!=='Direct'){v._d=v.d;v._v=v.v;v.d='Direct';v.v='En direct';ch=true;}
+  else if(v.id!==liveId&&v.d==='Direct'){v.d=v._d||'';v.v=v._v||'';ch=true;}});return ch;};
+const mergeFeed=list=>{if(!Array.isArray(list)||!list.length)return false;lastFeed=list;
+  const by=new Map(C.videos.map(v=>[v.id,v]));
+  list.forEach(f=>{if(!f||!f.id)return;const v=by.get(f.id);
+    if(v){if(f.views&&v.d!=='Direct')v.v=fmtV(f.views);if(f.published){v.pub=f.published;v.p=fmtD(f.published);}}
+    else{const n={id:f.id,t:f.title||'',d:'',v:fmtV(f.views),p:fmtD(f.published),pub:f.published};C.videos.push(n);by.set(n.id,n);}});
+  const idx=new Map(C.videos.map((v,i)=>[v.id,i]));
+  C.videos.sort((a,b)=>(a.pub&&b.pub)?Date.parse(b.pub)-Date.parse(a.pub):(a.pub?-1:b.pub?1:idx.get(a.id)-idx.get(b.id)));
+  return true;};
+let feedAt=0;
+const pollLive=async()=>{
+  const api=ytApi(),wantFeed=Date.now()-feedAt>10*60e3;
+  const [[adm,mod],[fn]]=await Promise.all([getJ('live.json?t='+Date.now()),api?getJ(api+'?want=live'+(wantFeed?',videos':'')):Promise.resolve([null,0])]);
+  let d=null;
+  const forced=adm&&adm.source==='admin'&&adm.state!=='none'&&(!adm.until||Date.parse(adm.until)>Date.now());
+  if(forced)d=adm;else if(fn&&fn.live)d=fn.live;else if(adm)d=adm;
+  if(fn&&fn.videos&&mergeFeed(fn.videos)){feedAt=Date.now();var redraw=true;}
+  if(d){if(d!==fn?.live&&stale(d,mod))d={state:'none'};
+    const k={state:d.state,id:d.id||'',title:d.title||'',start:d.start||''};
+    if(JSON.stringify(k)!==JSON.stringify({state:L.state,id:L.id||'',title:L.title||'',start:L.start||''})){L=d;drawLive();}
+    const nid=d.state==='live'?(d.id||''):'';if(nid!==liveId){liveId=nid;redraw=true;}}
+  if(markLive()||redraw){drawTop();drawVids();drawVault();}};
+drawLive();pollLive();setInterval(pollLive,90000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollLive();});
 }
 </script>
