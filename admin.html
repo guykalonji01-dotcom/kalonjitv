@@ -98,7 +98,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
     <h2>Connexion</h2>
     <p class="help">L'espace admin publie directement sur le site. Pour vous connecter, collez votre clé d'accès GitHub (elle reste uniquement sur cet appareil).</p>
     <form id="tokform">
-    <input type="text" name="username" autocomplete="username" value="Dmulunda" hidden>
+    <input type="text" name="username" autocomplete="username" value="guykalonji01-dotcom" hidden>
     <label for="tok">Clé d'accès GitHub</label>
     <input id="tok" name="password" type="password" autocomplete="current-password" placeholder="github_pat_…">
     <p class="help" style="margin:8px 0 0;font-size:14px">Astuce : quand votre téléphone ou navigateur propose d'enregistrer le mot de passe, acceptez. Il remplira la clé pour vous la prochaine fois.</p>
@@ -106,7 +106,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
     </form>
     <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Comment obtenir la clé (une seule fois)</summary>
       <ol class="steps">
-        <li>Sur github.com, connecté au compte <b>Dmulunda</b>, ouvrez <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>.</li>
+        <li>Sur github.com, connecté au compte <b>guykalonji01-dotcom</b>, ouvrez <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>.</li>
         <li>Touchez <b>Generate new token</b>. Nom : « Admin KALONJI TV ». Expiration : 1 an.</li>
         <li>Repository access : <b>Only select repositories</b> → <b>kalonjitv</b>.</li>
         <li>Permissions → Repository permissions → <b>Contents : Read and write</b>.</li>
@@ -140,7 +140,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
     <div data-panel="messages" class="hidden">
       <div class="card hidden" id="mSetup">
         <h2>Messages des visiteurs</h2>
-        <p class="help">La boîte de réception n'est pas encore branchée. Quand la base de messages de la chaîne est créée (voir <a href="https://github.com/Dmulunda/kalonjitv/blob/main/supabase/README-SETUP.md" target="_blank" rel="noopener">le guide</a>), collez ici son adresse. Le formulaire « Nous écrire » du site s'activera en même temps.</p>
+        <p class="help">La boîte de réception n'est pas encore branchée. Quand la base de messages de la chaîne est créée (voir <a href="https://github.com/guykalonji01-dotcom/kalonjitv/blob/main/supabase/README-SETUP.md" target="_blank" rel="noopener">le guide</a>), collez ici son adresse. Le formulaire « Nous écrire » du site s'activera en même temps.</p>
         <label for="mApi">Adresse des fonctions Supabase</label>
         <input id="mApi" placeholder="https://xxxxxxxx.supabase.co/functions/v1">
         <div class="actions"><button class="btn" id="mApiSave" type="button">Enregistrer et activer</button></div>
@@ -250,7 +250,9 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 
 <script>
 {
-const OWNER='Dmulunda',REPO='kalonjitv',BRANCH='main',API=`https://api.github.com/repos/${OWNER}/${REPO}`;
+/* propriétaire du dépôt : déduit de l'adresse <compte>.github.io/<dépôt>, sinon valeurs par défaut */
+const GHP=location.hostname.match(/^([\w-]+)\.github\.io$/i);
+const OWNER=GHP?GHP[1]:'guykalonji01-dotcom',REPO=GHP?(location.pathname.split('/')[1]||'kalonjitv'):'kalonjitv',BRANCH='main',API=`https://api.github.com/repos/${OWNER}/${REPO}`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token='',C=null,sha=null,pend=[],editArt=-1;

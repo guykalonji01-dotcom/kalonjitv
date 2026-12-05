@@ -4,9 +4,9 @@
 // Déploiement : supabase functions deploy messages-admin --no-verify-jwt
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const REPO = Deno.env.get("GITHUB_REPO") ?? "Dmulunda/kalonjitv";
+const REPO = Deno.env.get("GITHUB_REPO") ?? "guykalonji01-dotcom/kalonjitv";
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ??
-  "https://dmulunda.github.io,https://kalonjitv.com,https://www.kalonjitv.com").split(",").map((s) => s.trim());
+  "https://guykalonji01-dotcom.github.io,https://dmulunda.github.io,https://kalonjitv.com,https://www.kalonjitv.com").split(",").map((s) => s.trim());
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 

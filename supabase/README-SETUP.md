@@ -1,5 +1,7 @@
 # Messages du site — mise en service (une seule fois, ~10 minutes)
 
+> **Déjà fait (5 décembre 2026)** : projet Supabase `kalonjitv` (réf. `kxmyppdibmspgntztpyy`, région us-east-1), table `messages`, fonctions `contact` et `messages-admin` déployées (vérification JWT désactivée, elles font leurs propres contrôles), secrets `GITHUB_REPO`, `ALLOWED_ORIGINS`, `IP_SALT` réglés, site branché. Le mot de passe de la base peut être réinitialisé dans Supabase → Project Settings → Database. Les étapes ci-dessous servent seulement à tout réinstaller.
+
 Les messages envoyés depuis « Nous écrire » sont gardés dans une base Supabase
 appartenant à la chaîne. Tant qu'elle n'est pas branchée, le formulaire affiche
 « bientôt disponible ».
@@ -18,7 +20,7 @@ supabase login
 supabase link --project-ref <ID_DU_PROJET>
 supabase functions deploy contact --no-verify-jwt
 supabase functions deploy messages-admin --no-verify-jwt
-supabase secrets set GITHUB_REPO=Dmulunda/kalonjitv IP_SALT=<texte-au-hasard>
+supabase secrets set GITHUB_REPO=guykalonji01-dotcom/kalonjitv IP_SALT=<texte-au-hasard>
 ```
 Si le dépôt GitHub est transféré au compte de la chaîne, mettre à jour `GITHUB_REPO`.
 Si le site utilise un autre domaine, ajouter `ALLOWED_ORIGINS=https://domaine1,https://domaine2`.

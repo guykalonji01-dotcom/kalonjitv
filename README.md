@@ -2,7 +2,7 @@
 
 Site officiel de la chaîne **KALONJI TV** (Kalonji Wa-Mulumba) : émissions récentes, direct, coffre vidéo, galerie, articles et réseaux sociaux.
 
-**Site en ligne :** https://dmulunda.github.io/kalonjitv/
+**Site en ligne :** https://guykalonji01-dotcom.github.io/kalonjitv/
 
 ## Code QR
 Scannez `kalonjitv-qr.png` avec l'appareil photo du téléphone pour ouvrir le site (à imprimer ou partager).
@@ -12,7 +12,7 @@ Scannez `kalonjitv-qr.png` avec l'appareil photo du téléphone pour ouvrir le s
 - **iPhone (Safari)** : ouvrir le site, toucher *Partager* → *Sur l'écran d'accueil* → *Ajouter*.
 
 ## Espace admin (ajouter photos, articles, émissions)
-Ouvrir **https://dmulunda.github.io/kalonjitv/admin.html** (lien « Espace admin » en bas du site).
+Ouvrir **https://guykalonji01-dotcom.github.io/kalonjitv/admin.html** (lien « Espace admin » en bas du site).
 
 Première fois : créer une clé d'accès GitHub
 1. github.com → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
@@ -31,7 +31,7 @@ Chaque modification est publiée sur le site en environ une minute.
 
 ## Messages des visiteurs
 Le formulaire « Nous écrire » enregistre les messages dans une base Supabase appartenant à la chaîne ; ils se lisent dans l'espace admin, onglet **Messages** (lu / non lu, archiver, supprimer, répondre par courriel ou WhatsApp).
-Mise en service : voir `supabase/README-SETUP.md`. Tant que la base n'est pas branchée, le formulaire affiche « Bientôt disponible ».
+Base Supabase : projet **kalonjitv** (organisation KalonjiTV, compte guykalonji01@gmail.com), branchée sur le site. Détails et réinstallation : `supabase/README-SETUP.md`.
 
 ## Modifier le contenu
 Le contenu est dans `content.json` (géré par l'espace admin) :

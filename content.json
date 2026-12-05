@@ -203,5 +203,8 @@
    "date": "2026-12-03"
   }
  ],
- "gallery": []
+ "gallery": [],
+ "settings": {
+  "messagesApi": "https://kxmyppdibmspgntztpyy.supabase.co/functions/v1"
+ }
 }
