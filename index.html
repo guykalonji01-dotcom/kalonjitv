@@ -148,6 +148,9 @@ button.ph{border:0;padding:0;cursor:zoom-in;font:inherit;text-align:start}
 .art .tag{align-self:flex-start;font-size:13px;font-weight:700;background:var(--gold);color:var(--blk);padding:3px 10px;border-radius:999px;margin-bottom:12px}
 .art .tag.idee{background:var(--blk);color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .art p{color:var(--mut);margin:0 0 16px;flex:1}
+.art .src{font-size:13px;color:var(--mut);margin:-4px 0 10px}
+.art a.go{align-self:flex-start;color:var(--gtext);font:700 15px Roboto,Arial,sans-serif;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.art a.go:hover{text-decoration:underline}
 .art button{align-self:flex-start;background:none;border:0;padding:0;color:var(--gtext);font:700 15px Roboto,Arial,sans-serif;cursor:pointer;min-height:44px}
 .write{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;gap:12px;max-width:760px}
 .write .row{display:flex;gap:12px;flex-wrap:wrap}
@@ -388,7 +391,11 @@ $('#gal').addEventListener('click',e=>{const b=e.target.closest('button.ph');if(
   $('#dbody').innerHTML=`<div class="lb"><img src="${esc(p.src)}" alt="${esc(p.c||'')}">${p.c?`<h3>${esc(p.c)}</h3>`:''}${p.date?`<p class="note">${esc(p.date)}</p>`:''}</div>`;dlg.showModal();});
 
 /* articles */
-const drawArts=()=>{$('#arts').innerHTML=C.articles.map((a,i)=>`<div class="art"><span class="tag ${a.k==='Idée'?'idee':''}">${esc(a.k)}</span><h3>${esc(a.t)}</h3><p>${esc(a.b.slice(0,160))}${a.b.length>160?'…':''}</p><button data-i="${i}">Lire la suite</button></div>`).join('');};
+const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+const drawArts=()=>{$('#arts').innerHTML=C.articles.map((a,i)=>{const b=a.b||'',u=safeUrl(a.u||'');
+  return `<div class="art"><span class="tag ${a.k==='Idée'?'idee':''}">${esc(a.k)}</span><h3>${esc(a.t)}</h3>${u?`<div class="src">Source : ${esc(hostOf(u))}</div>`:''}<p>${esc(b.slice(0,160))}${b.length>160?'…':''}</p>`+
+  (u?`<a class="go" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Lire l'article ›</a>`:`<button data-i="${i}">Lire la suite</button>`)+`</div>`;}).join('');};
 $('#arts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=C.articles[b.dataset.i];
   $('#dbody').innerHTML=`<span class="tag">${esc(a.k)}</span><h2 style="margin-top:12px">${esc(a.t)}</h2>`+a.b.split('\n').filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');dlg.showModal();});
 $('#dx').addEventListener('click',()=>dlg.close());

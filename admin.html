@@ -212,7 +212,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
           <div><label for="aDate">Date</label><input id="aDate" type="date"></div>
         </div>
         <label for="aT">Titre</label><input id="aT" maxlength="160">
-        <label for="aB">Texte</label><textarea id="aB" placeholder="Séparez les paragraphes par une ligne vide."></textarea>
+        <label for="aU">Lien vers un article (facultatif)</label><input id="aU" type="url" inputmode="url" placeholder="https://… — le bouton « Lire l'article » ouvrira ce lien">
+        <label for="aB">Texte <span style="font-weight:400;opacity:.75">(facultatif s'il y a un lien : un court résumé suffit)</span></label><textarea id="aB" placeholder="Séparez les paragraphes par une ligne vide."></textarea>
         <div class="actions"><button class="btn" id="aSave" type="button">Publier</button><button class="btn ghost hidden" id="aCancel" type="button">Annuler la modification</button></div>
       </div>
       <div class="card"><h3>Articles publiés</h3><ul class="list" id="aList"></ul></div>
@@ -436,17 +437,21 @@ $('#gal').addEventListener('click',e=>{const t=e.target;
 
 /* ---- ARTICLES ---- */
 const today=()=>new Date().toISOString().slice(0,10);
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
 $('#aDate').value=today();
-const resetArt=()=>{editArt=-1;$('#aT').value='';$('#aB').value='';$('#aK').value='Article';$('#aDate').value=today();$('#artFormTitle').textContent='Nouvel article ou idée';$('#aSave').textContent='Publier';$('#aCancel').classList.add('hidden');};
-const drawArts=()=>{$('#aList').innerHTML=C.articles.length?C.articles.map((a,i)=>`<li><div class="t"><span class="tag">${esc(a.k)}</span><strong>${esc(a.t)}</strong><small>${esc(a.date||'')} · ${esc(a.b.slice(0,90))}${a.b.length>90?'…':''}</small></div><button class="btn ghost sm" data-aed="${i}" type="button">Modifier</button><button class="btn danger sm" data-adel="${i}" type="button">Supprimer</button></li>`).join('')
+const resetArt=()=>{editArt=-1;$('#aT').value='';$('#aB').value='';$('#aU').value='';$('#aK').value='Article';$('#aDate').value=today();$('#artFormTitle').textContent='Nouvel article ou idée';$('#aSave').textContent='Publier';$('#aCancel').classList.add('hidden');};
+const drawArts=()=>{$('#aList').innerHTML=C.articles.length?C.articles.map((a,i)=>`<li><div class="t"><span class="tag">${esc(a.k)}</span><strong>${esc(a.t)}</strong><small>${esc(a.date||'')}${a.u?' · 🔗 '+esc(host(a.u)):''}${a.b?' · '+esc(a.b.slice(0,90))+(a.b.length>90?'…':''):''}</small></div><button class="btn ghost sm" data-aed="${i}" type="button">Modifier</button><button class="btn danger sm" data-adel="${i}" type="button">Supprimer</button></li>`).join('')
   :'<li class="empty">Aucun article.</li>';};
 $('#aSave').addEventListener('click',()=>{const a={k:$('#aK').value,t:$('#aT').value.trim(),b:$('#aB').value.trim(),date:$('#aDate').value||today()};
-  if(!a.t||!a.b){say('Ajoutez un titre et un texte.',1);return;}
+  let u=$('#aU').value.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+  if(u){try{const x=new URL(u);if(!/^https?:$/.test(x.protocol)||!x.hostname.includes('.'))throw 0;a.u=x.href;}catch(e){say('Le lien n\'est pas valide. Copiez l\'adresse complète de l\'article (https://…).',1);return;}}
+  if(!a.t){say('Ajoutez un titre.',1);return;}
+  if(!a.b&&!a.u){say('Ajoutez un texte ou un lien vers l\'article.',1);return;}
   busy(null,async()=>{if(editArt>=0)C.articles[editArt]=a;else C.articles.unshift(a);
     await saveContent((editArt>=0?'Admin : article modifié : ':'Admin : nouvel article : ')+a.t);resetArt();drawArts();published();});});
 $('#aCancel').addEventListener('click',resetArt);
 $('#aList').addEventListener('click',e=>{const t=e.target;
-  if(t.dataset.aed!=null){const i=+t.dataset.aed,a=C.articles[i];editArt=i;$('#aK').value=a.k;$('#aT').value=a.t;$('#aB').value=a.b;$('#aDate').value=a.date||today();
+  if(t.dataset.aed!=null){const i=+t.dataset.aed,a=C.articles[i];editArt=i;$('#aK').value=a.k;$('#aT').value=a.t;$('#aB').value=a.b||'';$('#aU').value=a.u||'';$('#aDate').value=a.date||today();
     $('#artFormTitle').textContent='Modifier l\'article';$('#aSave').textContent='Enregistrer';$('#aCancel').classList.remove('hidden');scrollTo({top:0,behavior:'smooth'});}
   if(t.dataset.adel!=null){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Supprimer'},4000);return;}
     busy(t,async()=>{const a=C.articles.splice(+t.dataset.adel,1)[0];await saveContent('Admin : article supprimé : '+a.t);resetArt();drawArts();published();});}});
