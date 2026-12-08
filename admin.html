@@ -77,7 +77,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 <header>
   <img src="icons/icon-192.png" alt="">
   <h1>Admin<span> · KALONJI TV</span></h1>
-  <a class="btn ghost sm" href="./" target="_blank" rel="noopener">Voir le site</a>
+  <a class="btn ghost sm" href="./" onclick="try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&!r.pathname.endsWith('admin.html')&&history.length>1){history.back();return false}}catch(e){}">Voir le site</a>
   <button class="btn ghost sm hidden" id="chgpin" type="button">Code</button>
   <button class="btn ghost sm hidden" id="logout" type="button">Se déconnecter</button>
 </header>
