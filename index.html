@@ -45,6 +45,10 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px,env
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px Roboto,Arial,sans-serif;letter-spacing:.02em}
 .brand svg{width:50px;height:50px;flex:none;--lf:var(--gold);--kf:var(--green)}
 .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.lang{background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:999px;min-height:40px;min-width:48px;padding:0 12px;font:700 14px Roboto,Arial,sans-serif;cursor:pointer;opacity:.9}
+.lang:hover{opacity:1}
+@media(max-width:860px){.lang{margin-left:auto}}
+@media(max-width:480px){nav .wrap{gap:10px}.brand{font-size:19px}.brand svg{width:42px;height:42px}.lang{min-width:40px;min-height:38px;padding:0 9px}nav .wrap>.btn{padding-inline:14px}}
 .links a{text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:500;font-size:15px}
 .links a:hover{background:#ffffff1f}
 @media(max-width:860px){.links{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;margin:0}.links a{flex:none}}
@@ -243,6 +247,7 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
   <div class="links">
     <a class="navlive" href="#direct">En direct</a><a href="#videos">Vidéos</a><a href="#coffre">Coffre vidéo</a><a href="#galerie">Galerie</a><a href="#articles">Articles &amp; idées</a><a href="#application">Application</a><a href="#apropos">À propos</a>
   </div>
+  <button class="lang" id="lang" type="button" aria-label="View the site in English">EN</button>
   <a class="btn gold" href="https://www.youtube.com/@KALONJITV?sub_confirmation=1">S'abonner</a>
 </div><div class="livebar" id="livebar" role="status" aria-live="polite"></div></nav>
 
@@ -343,7 +348,7 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
   </div>
   <form id="cform" aria-label="Contact">
     <h3>Nous écrire</h3>
-    <select id="cKind" aria-label="Type de message"><option>Message</option><option>Information / témoignage</option><option>Invitation / interview</option><option>Autre</option></select>
+    <select id="cKind" aria-label="Type de message"><option value="Message">Message</option><option value="Information / témoignage">Information / témoignage</option><option value="Invitation / interview">Invitation / interview</option><option value="Autre">Autre</option></select>
     <input id="cName" required maxlength="100" placeholder="Nom" aria-label="Nom" autocomplete="name">
     <input id="cMail" type="email" maxlength="200" placeholder="Courriel" aria-label="Courriel" autocomplete="email">
     <input id="cPhone" type="tel" maxlength="40" placeholder="Téléphone / WhatsApp (facultatif)" aria-label="Téléphone ou WhatsApp" autocomplete="tel">
@@ -575,6 +580,111 @@ const pollLive=async()=>{
 drawLive();pollLive();setInterval(pollLive,90000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollLive();});
 }
+</script>
+<script>
+/* Bilingue FR / EN : le site est écrit en français ; en anglais, les textes de l'interface sont traduits à l'affichage.
+   Les titres d'émissions, articles et légendes restent dans la langue où ils ont été publiés. */
+(()=>{
+const EN={
+'En direct':'Live','Vidéos':'Videos','Coffre vidéo':'Video vault','Galerie':'Gallery','Articles & idées':'Articles & ideas','Application':'App','À propos':'About',
+"S'abonner":'Subscribe','Navigation principale':'Main navigation','KALONJI TV, accueil':'KALONJI TV, home',
+'Changeons notre Congo. Soyons unis.':"Let's change our Congo. Let's be united.",
+"L'analyse politique de Kalonji Wa-Mulumba sur la RDC : gouvernement, constitution, sécurité dans l'Est. Toutes les émissions, les images et les écrits au même endroit.":"Kalonji Wa-Mulumba's political analysis of the DRC: government, constitution, security in the East. Every show, image and article in one place.",
+'abonnés YouTube':'YouTube subscribers','abonnés Facebook':'Facebook followers','vidéos':'videos',
+'Voir les émissions':'Watch the shows','Lire les articles':'Read the articles','Logo KALONJI TV':'KALONJI TV logo',
+"Dédiée au changement de mentalité et à l'éveil de la conscience patriotique du peuple congolais.":'Dedicated to changing mindsets and awakening the patriotic conscience of the Congolese people.',
+'Direct':'Live','Regarder en direct':'Watch live','En direct maintenant':'Live now','Prochain direct':'Next live show',
+"Kalonji TV diffuse presque chaque jour, en même temps sur YouTube et sur Facebook. Quand une émission est en cours, elle s'affiche ici ; sinon, le lecteur montre la dernière émission annoncée.":'Kalonji TV broadcasts almost every day, on YouTube and Facebook at the same time. When a show is on air it appears here; otherwise the player shows the latest announced show.',
+'Direct sur YouTube':'Live on YouTube','Direct sur Facebook':'Live on Facebook','TikTok Live':'TikTok Live',
+"Le lecteur du direct s'affichera ici sur le site en ligne.":'The live player will appear here on the website.',
+'En attendant, utilisez les boutons pour ouvrir le direct.':'Meanwhile, use the buttons to open the live show.',
+'Le direct va commencer…':'The live show is about to start…','Ça commence…':'Starting…','EN DIRECT':'LIVE','PROCHAIN DIRECT':'NEXT LIVE',
+'Kalonji TV est en direct maintenant':'Kalonji TV is live now','Regarder ›':'Watch ›','Me rappeler ›':'Remind me ›','Chaîne YouTube ›':'YouTube channel ›',
+'Kalonji TV en direct':'Kalonji TV live',
+'Réseaux sociaux':'Social media','Suivez Kalonji TV':'Follow Kalonji TV','Suivre':'Follow','Bientôt disponible':'Coming soon','Numéro à ajouter':'Number coming soon',
+'Dernières émissions':'Latest shows',
+'Les émissions les plus récentes de la chaîne, de la plus nouvelle à la plus ancienne. Chaque carte ouvre la vidéo sur YouTube.':"The channel's most recent shows, newest first. Each card opens the video on YouTube.",
+'Rechercher : Kabila, Luvungi, constitution…':'Search: Kabila, Luvungi, constitution…','Rechercher une émission':'Search for a show',
+"Voir plus d'émissions":'See more shows','Aucune émission ne correspond à cette recherche.':'No show matches this search.',
+'Dernière émission':'Latest show','Regarder':'Watch',
+'Une copie de chaque émission, gardée sur notre propre stockage. Si YouTube supprime une vidéo ou ferme la chaîne, les archives restent disponibles ici.':'A copy of every show, kept on our own storage. If YouTube removes a video or closes the channel, the archives remain available here.',
+'Choisissez une archive dans la liste':'Choose an archive from the list',"Les archives vidéo seront ajoutées ici depuis l'espace admin.":'Video archives will be added here from the admin area.',
+'Archives':'Archives',"Liste d'exemple, basée sur les titres de la chaîne.":"Sample list, based on the channel's titles.",'Lire':'Play','Regarder sur YouTube':'Watch on YouTube',
+'Les photos et documents qui ne peuvent pas passer sur YouTube : preuves, images de terrain, documents officiels.':"Photos and documents that can't go on YouTube: evidence, field images, official documents.",
+'Les premières photos arrivent bientôt.':'The first photos are coming soon.',
+'Des textes plus longs que les vidéos : analyses, propositions et réflexions à partager.':'Longer reads than the videos: analysis, proposals and reflections to share.',
+'Article':'Article','Idée':'Idea','Lire la suite':'Read more',"Lire l'article ›":'Read the article ›','Source :':'Source:',
+'KALONJI TV sur votre téléphone':'KALONJI TV on your phone',
+"Scannez le code avec l'appareil photo de votre téléphone pour ouvrir le site, puis installez-le comme une application.":"Scan the code with your phone's camera to open the site, then install it like an app.",
+'Android':'Android','iPhone':'iPhone',
+"— dans Chrome, touchez « Installer l'application » en bas de l'écran, ou menu ⋮ → Installer l'application.":'— in Chrome, tap “Install app” at the bottom of the screen, or menu ⋮ → Install app.',
+"— dans Safari, touchez Partager, puis « Sur l'écran d'accueil », puis Ajouter.":'— in Safari, tap Share, then “Add to Home Screen”, then Add.',
+'Copier le lien du site':'Copy the site link','Lien copié !':'Link copied!','Scannez pour ouvrir':'Scan to open',
+'À propos de KALONJI TV':'About KALONJI TV',
+'Analyste et commentateur politique, Kalonji Wa-Mulumba anime KALONJI TV, une chaîne dédiée au changement de mentalité et à l\'éveil de la conscience patriotique du peuple congolais. Émissions en direct presque chaque jour, depuis les États-Unis, sur YouTube, Facebook et TikTok.':'A political analyst and commentator, Kalonji Wa-Mulumba hosts KALONJI TV, a channel dedicated to changing mindsets and awakening the patriotic conscience of the Congolese people. Live shows almost every day, from the United States, on YouTube, Facebook and TikTok.',
+'Chaîne YouTube':'YouTube channel','Contact':'Contact','Nous écrire':'Write to us','Type de message':'Message type',
+'Message':'Message','Information / témoignage':'Information / testimony','Invitation / interview':'Invitation / interview','Autre':'Other',
+'Nom':'Name','Courriel':'Email','Téléphone / WhatsApp (facultatif)':'Phone / WhatsApp (optional)','Téléphone ou WhatsApp':'Phone or WhatsApp',
+'Votre message, une information, une invitation…':'Your message, a tip, an invitation…','Envoyer':'Send','Envoi…':'Sending…',
+'Le formulaire de contact sera activé très bientôt.':'The contact form will be available very soon.',
+"Indiquez un courriel ou un téléphone pour qu'on puisse vous répondre.":'Please give an email or phone number so we can reply.',
+'Merci ! Votre message a bien été envoyé. KALONJI TV vous répondra par courriel ou WhatsApp.':'Thank you! Your message has been sent. KALONJI TV will reply by email or WhatsApp.',
+'Envoi impossible pour le moment. Réessayez plus tard.':"Can't send right now. Please try again later.",'Pas de connexion. Réessayez plus tard.':'No connection. Please try again later.',
+'Nom et message sont obligatoires.':'Name and message are required.','Adresse courriel invalide.':'Invalid email address.',
+'Trop de messages envoyés. Réessayez dans quelques minutes.':'Too many messages sent. Please try again in a few minutes.','Envoi impossible pour le moment.':"Can't send right now.",
+"© KALONJI TV · Pour l'amour du Congo et des Congolais ·":'© KALONJI TV · For the love of Congo and the Congolese people ·','Espace admin':'Admin area',
+"Installer l'application":'Install the app','Fermer':'Close','Installer sur iPhone':'Install on iPhone','Dans Safari :':'In Safari:',
+'Touchez le bouton':'Tap the','(le carré avec une flèche vers le haut).':'button (the square with an arrow pointing up).','Partager':'Share',
+'Choisissez':'Choose',"Sur l'écran d'accueil":'Add to Home Screen','Touchez':'Tap','Ajouter':'Add',
+". L'icône KALONJI TV apparaît avec vos applications.":'. The KALONJI TV icon appears with your apps.',
+'Mes messages':'My messages','Visible seulement par vous : vous êtes connecté à l\'espace admin sur cet appareil.':'Visible only to you: you are signed in to the admin area on this device.',
+"Ouvrir l'espace admin complet ›":'Open the full admin area ›','‹ Tous les messages':'‹ All messages',"Aucun message pour l'instant.":'No messages yet.',
+'Répondre par courriel':'Reply by email','Répondre par WhatsApp':'Reply on WhatsApp','Écrivez votre réponse.':'Write your reply.',
+"La réponse s'ouvre dans votre application, prête à envoyer, et reste ici dans l'historique.":'The reply opens in your app, ready to send, and stays here in the history.',
+"Réponse gardée dans l'historique ✓":'Reply saved in the history ✓','Chargement…':'Loading…',
+};
+const MONTH={'janv.':'Jan','févr.':'Feb','mars':'Mar','avr.':'Apr','mai':'May','juin':'Jun','juil.':'Jul','août':'Aug','sept.':'Sep','oct.':'Oct','nov.':'Nov','déc.':'Dec',
+ 'janvier':'January','février':'February','avril':'April','juillet':'July','septembre':'September','octobre':'October','novembre':'November','décembre':'December'};
+const DAY={lundi:'Monday',mardi:'Tuesday',mercredi:'Wednesday',jeudi:'Thursday',vendredi:'Friday',samedi:'Saturday',dimanche:'Sunday'};
+const MRE=/\b(\d{1,2})(?:er)? (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.|janvier|février|avril|juillet|septembre|octobre|novembre|décembre)( \d{4})?/g;
+const PAT=[
+ [/\b([\d.,]+[KM]?) vues\b/g,'$1 views'],[/\b([\d.,]+[KM]?) abonnés\b/g,'$1 followers'],
+ [/^Dans (.+)$/,'In $1'],[/^Source : (.+)$/,'Source: $1'],[/ · nouveau/g,' · new'],[/^Vous · /,'You · '],
+ [/^Votre réponse à (.+)…$/,'Your reply to $1…'],[/^Impossible de charger : /,"Couldn't load: "],[/^Historique non enregistré : /,'History not saved: '],
+ [/(\d+) j (\d\d:)/,'$1 d $2'],
+];
+const fixDates=s=>{if(!/[a-zéû]/.test(s))return s;
+  s=s.replace(MRE,(m,d,mo,y)=>`${MONTH[mo]} ${d}${y?','+y:''}`);
+  s=s.replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/g,w=>DAY[w]).replace(/ à (\d\d:\d\d)/,' at $1');
+  return s;};
+const tr=s=>{const k=s.trim();if(!k)return s;
+  if(Object.prototype.hasOwnProperty.call(EN,k))return s.replace(k,EN[k]);
+  let o=k;for(const [re,to] of PAT)o=o.replace(re,to);o=fixDates(o);
+  return o===k?s:s.replace(k,o);};
+let LANG=(()=>{try{const v=localStorage.getItem('ktv-lang');if(v)return v}catch(e){}return /^en\b/i.test(navigator.language||'')?'en':'fr'})();
+const orig=new WeakMap(),mine=new WeakMap();const ATTRS=['placeholder','aria-label','title','alt'];
+const doText=n=>{const cur=n.nodeValue;if(!orig.has(n)||mine.get(n)!==cur)orig.set(n,cur);
+  const v=LANG==='en'?tr(orig.get(n)):orig.get(n);if(v!==cur)n.nodeValue=v;mine.set(n,v);};
+const doEl=el=>{let o=orig.get(el);if(!o){o={};orig.set(el,o);}let m=mine.get(el);if(!m){m={};mine.set(el,m);}
+  for(const a of ATTRS){if(!el.hasAttribute(a))continue;const cur=el.getAttribute(a);if(!(a in o)||m[a]!==cur)o[a]=cur;
+    const v=LANG==='en'?tr(o[a]):o[a];if(v!==cur)el.setAttribute(a,v);m[a]=v;}};
+const NOKIDS=new Set(['INPUT','TEXTAREA','svg']);
+const walk=root=>{
+  if(root.nodeType===3){const p=root.parentNode;if(p&&p.nodeName!=='SCRIPT'&&p.nodeName!=='STYLE'&&p.nodeName!=='TEXTAREA'&&!(p.closest&&p.closest('svg,[translate="no"]')))doText(root);return;}
+  if(root.nodeType!==1||root.nodeName==='SCRIPT'||root.nodeName==='STYLE')return;
+  if(root.closest('[translate="no"]'))return;
+  doEl(root);if(NOKIDS.has(root.nodeName))return;
+  for(const c of root.childNodes)walk(c);};
+const btn=document.getElementById('lang');
+const apply=()=>{document.documentElement.lang=LANG;walk(document.body);
+  if(btn){btn.textContent=LANG==='en'?'FR':'EN';btn.setAttribute('aria-label',LANG==='en'?'Afficher le site en français':'View the site in English');}
+  const d=document.querySelector('meta[name=description]');if(d){if(!d.dataset.fr)d.dataset.fr=d.content;d.content=LANG==='en'?"KALONJI TV — live shows, video archives, gallery and articles by Kalonji Wa-Mulumba.":d.dataset.fr;}};
+new MutationObserver(ms=>{if(LANG!=='en')return;
+  for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(walk);else if(m.type==='characterData')walk(m.target);else if(m.type==='attributes')doEl(m.target);}})
+  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+btn&&btn.addEventListener('click',()=>{LANG=LANG==='en'?'fr':'en';try{localStorage.setItem('ktv-lang',LANG)}catch(e){}apply();});
+apply();
+})();
 </script>
 </body>
 </html>
