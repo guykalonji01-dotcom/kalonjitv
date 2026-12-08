@@ -41,3 +41,9 @@ Espace admin → onglet **Messages** → coller l'adresse
 - Sur le site, le bouton « 💬 Mes messages » n'apparaît que sur un appareil connecté à l'espace admin (clé gardée dans le navigateur). Les visiteurs ne le voient pas.
 - Il ouvre la liste des messages (fonction `messages-admin`, actions `list`, `thread`, `reply`, `update`). La réponse s'ouvre dans l'application courriel ou WhatsApp, et est gardée dans l'historique (table `public.chat_replies`, aucun accès public).
 - La fonction `chat` (discussion côté visiteur) reste déployée mais n'est plus utilisée par le site.
+
+## Notifications « en direct » (fonction `push`)
+- Sur le site, le bouton « 🔔 Me prévenir des directs » abonne le téléphone ou l'ordinateur (sur iPhone : seulement depuis l'application installée sur l'écran d'accueil, iOS 16.4 ou plus).
+- Abonnements dans la table `public.push_subs` ; clés VAPID créées automatiquement par la fonction et gardées dans `public.push_config` (aucun accès public).
+- `pg_cron` appelle la fonction `youtube` chaque minute (tâche `ktv-live-check`) : dès qu'un nouveau direct est détecté, la fonction `push` envoie une seule notification par vidéo.
+- Dans l'admin, onglet ● Direct : nombre d'abonnés, notification envoyée avec « Afficher EN DIRECT », et envoi d'un message à tous les abonnés.

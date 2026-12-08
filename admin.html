@@ -173,7 +173,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
       <div class="card">
         <h2>État du direct</h2>
         <p class="help" id="lvNow">…</p>
-        <p class="help" style="font-size:14px">Le site vérifie YouTube toutes les 5 minutes environ : un direct ou un direct programmé sur YouTube s'affiche tout seul. Utilisez cette page pour l'afficher tout de suite, ou pour annoncer un direct qui n'est pas encore programmé sur YouTube.</p>
+        <p class="help" style="font-size:14px">Le site vérifie YouTube chaque minute : un direct ou un direct programmé sur YouTube s'affiche tout seul. Utilisez cette page pour l'afficher tout de suite, ou pour annoncer un direct qui n'est pas encore programmé sur YouTube.</p>
         <div class="actions"><button class="btn danger" id="lvStop" type="button">Retirer le bandeau</button></div>
       </div>
       <div class="card">
@@ -190,8 +190,16 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
         <h2>Je suis en direct maintenant</h2>
         <label for="lvT2">Titre (facultatif)</label><input id="lvT2">
         <label for="lvU2">Lien YouTube du direct (facultatif)</label><input id="lvU2" placeholder="https://www.youtube.com/watch?v=…">
+        <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="lvNotify" checked style="width:22px;height:22px;min-height:0"> Envoyer aussi une notification aux abonnés <span class="pushN"></span></label>
         <div class="actions"><button class="btn" id="lvGo" type="button" style="background:#d8161c;color:#fff">● Afficher « EN DIRECT »</button></div>
         <p class="help" style="font-size:14px;margin-top:10px">Le bandeau rouge reste 4 heures, ou jusqu'à ce que YouTube indique la fin du direct.</p>
+      </div>
+      <div class="card">
+        <h2>Notifications <span class="pushN" style="font:500 15px Roboto;color:var(--mut)"></span></h2>
+        <p class="help">Les personnes qui ont touché « 🔔 Me prévenir des directs » sur le site ou dans l'application reçoivent une alerte automatique dès que YouTube montre que vous êtes en direct. Vous pouvez aussi envoyer un message à tous les abonnés.</p>
+        <label for="nfT">Titre</label><input id="nfT" maxlength="120" placeholder="Ex. : 🔴 Émission spéciale ce soir à 20 h">
+        <label for="nfB">Message (facultatif)</label><input id="nfB" maxlength="240">
+        <div class="actions"><button class="btn" id="nfSend" type="button">Envoyer à tous les abonnés</button></div>
       </div>
     </div>
 
@@ -354,7 +362,7 @@ document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',()
   document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));}));
 document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>busy(b,async()=>{collectEdits();await saveContent('Admin : mise à jour du contenu');published();renderAll();})));
 
-const renderAll=()=>{drawMsgSetup();drawLiveAdmin();drawGal();drawArts();drawVids();drawSocial();};
+const renderAll=()=>{drawMsgSetup();drawPushN();drawLiveAdmin();drawGal();drawArts();drawVids();drawSocial();};
 const collectEdits=()=>{
   document.querySelectorAll('[data-cap]').forEach(i=>{C.gallery[i.dataset.cap].c=i.value.trim();});
   document.querySelectorAll('[data-soc]').forEach(i=>{const [n,k]=i.dataset.soc.split(':');C.social[n][k]=i.value.trim();});};
@@ -428,7 +436,16 @@ $('#lvAnnounce').addEventListener('click',()=>{const d=$('#lvDate').value,t=$('#
   busy(null,async()=>{await saveLive(obj,'Admin : direct annoncé');drawLiveAdmin();published();});});
 $('#lvGo').addEventListener('click',()=>{const u=$('#lvU2').value.trim(),id=u?ytId(u):null;if(u&&!id){say('Lien YouTube non reconnu.',1);return;}
   const now=new Date();const obj={state:'live',title:$('#lvT2').value.trim(),start:now.toISOString(),source:'admin',until:new Date(now.getTime()+4*3600e3).toISOString()};if(id)obj.id=id;
-  busy(null,async()=>{await saveLive(obj,'Admin : en direct');drawLiveAdmin();published();});});
+  busy(null,async()=>{await saveLive(obj,'Admin : en direct');drawLiveAdmin();published();
+    if($('#lvNotify').checked){try{const r=await pCall({action:'broadcast',live:true,live_id:id||'',body:obj.title||'',url:id?'https://www.youtube.com/watch?v='+id:''});say(`Publié ✓ Notification envoyée à ${r.sent} abonné${r.sent>1?'s':''}.`);}catch(e){say('Bandeau publié, mais la notification n\'a pas pu partir : '+e.message,1);}}});});
+/* notifications */
+const pCall=async body=>{const r=await fetch(mApi()+'/push',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||('Erreur '+r.status));e.status=r.status;throw e;}return d;};
+const drawPushN=async()=>{if(!mApi())return;try{const {count}=await pCall({action:'count'});document.querySelectorAll('.pushN').forEach(x=>x.textContent=`(${count} abonné${count>1?'s':''})`);}catch(e){}};
+$('#nfSend').addEventListener('click',e=>{const t=e.target,ti=$('#nfT').value.trim(),bo=$('#nfB').value.trim();if(!ti){say('Écrivez un titre.',1);return;}
+  if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer l\'envoi à tous ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Envoyer à tous les abonnés'},5000);return;}
+  t.dataset.sure='';t.textContent='Envoyer à tous les abonnés';
+  busy(t,async()=>{const r=await pCall({action:'broadcast',title:ti,body:bo,tag:'ktv-msg-'+Date.now()});$('#nfT').value=$('#nfB').value='';say(`Notification envoyée à ${r.sent} abonné${r.sent>1?'s':''}.`);drawPushN();});});
 $('#lvStop').addEventListener('click',e=>{const t=e.target;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Retirer le bandeau'},4000);return;}
   busy(t,async()=>{await saveLive({state:'none'},'Admin : bandeau du direct retiré');drawLiveAdmin();published();});});
 

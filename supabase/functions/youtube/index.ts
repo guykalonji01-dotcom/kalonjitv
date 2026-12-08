@@ -1,5 +1,5 @@
 // KALONJI TV — état du direct et dernières émissions, lus sur YouTube en temps réel.
-// Appelé par le site (toutes les ~90 s). Résultat gardé en mémoire 60 s (direct)
+// Appelé par le site (toutes les ~90 s) et chaque minute par pg_cron (notifications « en direct »). Résultat gardé en mémoire 60 s (direct)
 // et 10 min (liste des vidéos) dans la table yt_cache, pour ne pas solliciter YouTube.
 // Déploiement : supabase functions deploy youtube --no-verify-jwt
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -135,13 +135,43 @@ async function computeLive(): Promise<Live & { checked: string }> {
   return { ...found!, checked };
 }
 
+// nouveau direct détecté → une seule notification par vidéo (table yt_cache, clé « notified »)
+async function maybeNotify(l: Live) {
+  if (l.state !== "live" || !l.id) return;
+  if (l.start && Date.now() - Date.parse(l.start) > 3 * 3600_000) return; // direct commencé il y a longtemps
+  const now = new Date().toISOString();
+  const { data: row } = await db.from("yt_cache").select("data").eq("key", "notified").maybeSingle();
+  const prev = row?.data as { id?: string; at?: string } | null;
+  if (prev?.id === l.id) return;
+  // l'admin vient d'envoyer la notification à la main (sans lien) : ne pas la renvoyer
+  const skipSend = prev?.id === "admin" && !!prev.at && Date.now() - Date.parse(prev.at) < 3 * 3600_000;
+  if (!row) {
+    const { error } = await db.from("yt_cache").insert({ key: "notified", data: { id: l.id, at: now }, updated_at: now });
+    if (error) return; // un autre appel vient de s'en charger
+  } else {
+    const { data: upd } = await db.from("yt_cache").update({ data: { id: l.id, at: now }, updated_at: now })
+      .eq("key", "notified").neq("data->>id", l.id).select("key");
+    if (!upd?.length) return;
+  }
+  if (skipSend) return;
+  const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/push`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "broadcast", body: l.title || "", url: `https://www.youtube.com/watch?v=${l.id}`, tag: "ktv-live-" + l.id }),
+  }).catch((e) => { console.error("notify", e); return null; });
+  if (r) console.log("notify", l.id, r.status, await r.text());
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
   try {
     const want = new URL(req.url).searchParams.get("want") ?? "live";
     const body: Record<string, unknown> = {};
-    if (want.includes("live")) body.live = await cached("live", LIVE_TTL, computeLive);
+    if (want.includes("live")) {
+      body.live = await cached("live", LIVE_TTL, computeLive);
+      try { await maybeNotify(body.live as Live); } catch (e) { console.error("notify", e); }
+    }
     if (want.includes("videos")) body.videos = await cached("feed", FEED_TTL, readFeed);
     return new Response(JSON.stringify(body), {
       headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "public, max-age=30" },
