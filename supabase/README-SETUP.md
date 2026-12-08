@@ -37,8 +37,7 @@ Espace admin → onglet **Messages** → coller l'adresse
 - Secret `YT_CHANNEL_ID` = `UCvR3Xm4lGRN0cYNV1bCI_qA` (chaîne KALONJI TV).
 - Testée le 5 déc. 2026 : la détection d'un vrai direct fonctionne depuis les serveurs de Supabase.
 
-## Fonction `chat` (discussion privée visiteur ↔ admin)
-- Quand un visiteur envoie « Nous écrire », la fonction `contact` lui renvoie une clé secrète de discussion, gardée par son navigateur (seule son empreinte est en base, colonne `messages.thread_hash`).
-- Sur le site, le bouton « 💬 Mes messages » n'apparaît que pour ce visiteur ; il y lit les réponses et peut répondre (fonction `chat`, 10 messages / 10 min au plus).
-- Dans l'espace admin, onglet Messages → « Discussion / répondre » (fonction `messages-admin`, actions `thread` et `reply`). Une réponse du visiteur remet la discussion en « non lu ».
-- Réponses stockées dans la table `public.chat_replies` (sécurité de ligne activée, aucun accès public).
+## « Mes messages » (réservé à l'admin)
+- Sur le site, le bouton « 💬 Mes messages » n'apparaît que sur un appareil connecté à l'espace admin (clé gardée dans le navigateur). Les visiteurs ne le voient pas.
+- Il ouvre la liste des messages (fonction `messages-admin`, actions `list`, `thread`, `reply`, `update`). La réponse s'ouvre dans l'application courriel ou WhatsApp, et est gardée dans l'historique (table `public.chat_replies`, aucun accès public).
+- La fonction `chat` (discussion côté visiteur) reste déployée mais n'est plus utilisée par le site.

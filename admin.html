@@ -377,10 +377,10 @@ const drawMsgs=()=>{$('#mList').innerHTML=M.length?M.map((m,i)=>{const wa=waLink
   return `<li class="msg ${m.is_read?'':'unread'}" style="display:block"><div class="hd"><span class="tag">${esc(m.kind)}</span><strong>${esc(m.name)}</strong><small>${esc(fmtDate(m.last_at||m.created_at))}${m.is_read?'':' · nouveau'}</small>${m.replies?`<span class="chatn">💬 ${m.replies} dans la discussion</span>`:''}</div>
   <div class="ct">${m.email?`<a href="mailto:${esc(m.email)}?subject=${subj}">${esc(m.email)}</a>`:''}${m.phone?`<span>${esc(m.phone)}</span>${wa?` <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:''}</div>
   <div class="body">${esc(m.message)}</div>
-  <div class="actions">${m.chat?`<button class="btn sm" data-mchat="${i}" type="button" aria-expanded="${openTh===m.id}">${openTh===m.id?'Fermer la discussion':'Discussion / répondre'}</button>`:''}${m.email?`<a class="btn ${m.chat?'ghost ':''}sm" href="mailto:${esc(m.email)}?subject=${subj}">${m.chat?'Courriel':'Répondre'}</a>`:''}
+  <div class="actions"><button class="btn sm" data-mchat="${i}" type="button" aria-expanded="${openTh===m.id}">${openTh===m.id?'Fermer':'Répondre / historique'}</button>
   <button class="btn ghost sm" data-mread="${i}" type="button">${m.is_read?'Marquer non lu':'Marquer lu'}</button>
   <button class="btn ghost sm" data-march="${i}" type="button">${m.archived?'Désarchiver':'Archiver'}</button>
-  <button class="btn danger sm" data-mdel="${i}" type="button">Supprimer</button></div>${openTh===m.id?`<div class="thread" data-th="${esc(m.id)}"><div class="tlog">Chargement…</div><div class="treply"><textarea data-tin="${i}" maxlength="5000" placeholder="Votre réponse à ${esc(m.name)}…" aria-label="Votre réponse"></textarea><button class="btn" data-tsend="${i}" type="button">Envoyer</button></div><p class="help" style="font-size:13px;margin:6px 0 0">La personne voit la réponse sur le site, dans « Mes messages », sur l'appareil d'où elle a écrit.</p></div>`:''}</li>`;}).join('')
+  <button class="btn danger sm" data-mdel="${i}" type="button">Supprimer</button></div>${openTh===m.id?`<div class="thread" data-th="${esc(m.id)}"><div class="tlog">Chargement…</div><div class="treply"><textarea data-tin="${i}" maxlength="5000" placeholder="Votre réponse à ${esc(m.name)}…" aria-label="Votre réponse"></textarea></div><div class="actions" style="margin-top:8px">${m.email?`<button class="btn sm" data-tsend="${i}" data-via="mail" type="button">Répondre par courriel</button>`:''}${wa?`<button class="btn sm" data-tsend="${i}" data-via="wa" type="button">Répondre par WhatsApp</button>`:''}</div><p class="help" style="font-size:13px;margin:6px 0 0">La réponse s'ouvre dans votre application courriel ou WhatsApp, prête à envoyer, et reste ici dans l'historique.</p></div>`:''}</li>`;}).join('')
   :`<li class="empty">${mView==='archived'?'Aucun message archivé.':mView==='unread'?'Aucun message non lu.':'Aucun message pour l\'instant.'}</li>`;};
 let openTh=null;
 const drawThread=async m=>{const box=document.querySelector(`[data-th="${CSS.escape(m.id)}"] .tlog`);if(!box)return;
@@ -404,7 +404,9 @@ $('#mList').addEventListener('click',e=>{const t=e.target.closest('button');if(!
       if(!m.is_read)mCall({action:'update',id:m.id,is_read:true}).then(()=>{m.is_read=true;loadMsgs();}).catch(()=>{});}return;}
   if(t.dataset.tsend!=null){const m=M[+t.dataset.tsend],ta=document.querySelector(`[data-tin="${t.dataset.tsend}"]`),v=ta.value.trim();
     if(!v){say('Écrivez votre réponse.',1);return;}
-    busy(t,async()=>{await mCall({action:'reply',id:m.id,body:v});ta.value='';await loadMsgs();say('Réponse envoyée ✓');});return;}
+    const url=t.dataset.via==='mail'?`mailto:${m.email}?subject=${encodeURIComponent('Re : votre message à KALONJI TV')}&body=${encodeURIComponent(v)}`:`${waLink(m.phone)}?text=${encodeURIComponent(v)}`;
+    if(t.dataset.via==='mail')location.href=url;else window.open(url,'_blank','noopener');
+    busy(t,async()=>{await mCall({action:'reply',id:m.id,body:v});ta.value='';await loadMsgs();say('Réponse gardée dans l\'historique ✓');});return;}
   if(t.dataset.mread!=null){const m=M[+t.dataset.mread];busy(t,async()=>{await mCall({action:'update',id:m.id,is_read:!m.is_read});await loadMsgs();});}
   if(t.dataset.march!=null){const m=M[+t.dataset.march];busy(t,async()=>{await mCall({action:'update',id:m.id,archived:!m.archived,is_read:true});await loadMsgs();say(m.archived?'Message remis dans la boîte de réception.':'Message archivé.');});}
   if(t.dataset.mdel!=null){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Supprimer'},4000);return;}

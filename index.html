@@ -173,8 +173,12 @@ dialog.chat .note{color:var(--mut);font-size:14px;margin:4px 0 0}
 .bub.me{align-self:flex-end;background:var(--gold);color:var(--blk);border-bottom-right-radius:4px}
 .bub.them{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.them b{display:block;font-size:13px;color:var(--gtext);margin-bottom:2px}
-#cchat{display:flex;gap:8px;align-items:flex-end}
-#cIn{flex:1;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:48px}
+.ilist{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;max-height:min(58vh,520px);overflow:auto}
+.iitem button{width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer;line-height:1.4}
+.iitem.new button{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.iitem small{color:var(--mut)}
+.ract{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#cIn{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:48px}
 .cforget{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:14px Roboto,Arial,sans-serif;padding:8px 0;min-height:44px}
 .steps{margin:12px 0 0;padding-left:22px}.steps li{margin:8px 0}
 dialog::backdrop{background:#000b}
@@ -358,12 +362,11 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
 <dialog id="dlg"><article><button class="x" id="dx">Fermer</button><div id="dbody"></div></article></dialog>
 <button class="chatfab" id="chatFab" type="button" hidden>💬 Mes messages <span class="cbadge" id="chatBadge" hidden></span></button>
 <dialog id="chat" class="chat" aria-labelledby="chatH"><article>
-  <button class="x" id="chatX" type="button">Fermer</button><h3 id="chatH">Discussion avec KALONJI TV</h3>
-  <p class="note">Discussion privée : seuls vous et KALONJI TV la voyez. Elle est gardée sur cet appareil.</p>
-  <div class="clog" id="clog" aria-live="polite"></div>
-  <form id="cchat"><textarea id="cIn" rows="2" maxlength="5000" placeholder="Votre message…" aria-label="Votre message"></textarea><button class="btn gold" id="cGo" type="submit">Envoyer</button></form>
+  <button class="x" id="chatX" type="button">Fermer</button><h3 id="chatH">Mes messages</h3>
+  <p class="note">Visible seulement par vous : vous êtes connecté à l'espace admin sur cet appareil.</p>
+  <div id="ibox"></div>
   <div class="ok" id="cErr" aria-live="polite"></div>
-  <button class="cforget" id="chatForget" type="button">Effacer cette discussion de cet appareil</button>
+  <a class="cforget" href="admin.html" style="display:inline-flex;align-items:center">Ouvrir l'espace admin complet ›</a>
 </article></dialog>
 
 <script type="application/json" id="seed">{"social": [{"n": "YouTube", "h": "@KALONJITV", "f": "274K abonnés", "u": "https://www.youtube.com/@KALONJITV"}, {"n": "Facebook", "h": "Kalonji TV", "f": "220K abonnés", "u": "https://www.facebook.com/KalonjiTV"}, {"n": "TikTok", "h": "@kalonjitv", "f": "171K abonnés", "u": "https://www.tiktok.com/@kalonjitv"}, {"n": "X", "h": "@KalonjiTV", "f": "15,6K abonnés", "u": "https://x.com/KalonjiTV"}, {"n": "Instagram", "h": "@kalonjitv", "f": "", "u": "https://www.instagram.com/kalonjitv/"}, {"n": "WhatsApp", "h": "Numéro à ajouter", "f": "", "u": ""}], "videos": [{"id": "fOiJe_sWJCw", "t": "Nouvelles nominations dans l'armée!", "d": "", "v": "41K", "p": "5 déc. 2026", "pub": "2026-12-05T00:10:50+00:00"}, {"id": "uAYT3oTxrNo", "t": "ÉMISSION SPÉCIALE : L'IA AVEC Ir. GUY ! LES CHOSES SE COMPLIQUENT POUR KAGAME & KABILA.", "d": "", "v": "59K", "p": "4 déc. 2026", "pub": "2026-12-04T22:07:15+00:00"}, {"id": "lMyer7TolHg", "t": "URGENT : BITALE SOUS LE CONTRÔLE DE FARDC ET WAZALENDO. NOUS SOMMES À CHIVANGA !", "d": "", "v": "68K", "p": "3 déc. 2026", "pub": "2026-12-03T21:22:12+00:00"}, {"id": "v5KDOd99rXQ", "t": "URGENT : QU'EST-CE QUI FAIT AFFAIBLIR LE CONGO ET PARLONS DE SES DIFFICULTÉS ?", "d": "1:54:01", "v": "49K", "p": "2 déc. 2026", "pub": "2026-12-02T21:41:14+00:00"}, {"id": "HB_JKG_PH2g", "t": "URGENT : KABILA DANS SA PHASE FINALE AVANT SA DISPARITION !!", "d": "2:02:01", "v": "65K", "p": "1er déc. 2026", "pub": "2026-12-01T21:22:45+00:00"}, {"id": "VDXkx1m5Dno", "t": "URGENT : QU'EST-CE QUI ARRIVE À LUVUNGI ? LA COMMANDE DE L'ARMÉE DOIT CHANGER !", "d": "1:49:51", "v": "47K", "p": "30 nov. 2026", "pub": "2026-11-30T21:22:48+00:00"}, {"id": "Z_m_ippFbvs", "t": "URGENT : COMMENT RÉAGIR POUR FAIRE RESPECTER LE CONGO !", "d": "1:53:56", "v": "50K", "p": "29 nov. 2026", "pub": "2026-11-29T20:55:42+00:00"}, {"id": "7jJBx6ATUUY", "t": "URGENT : BUNYAKIRI AUX FARDC ! LA DIPLOMATIE (OUVERTE, SECRÈTE ET LA GUERRE)", "d": "1:49:11", "v": "45K", "p": "28 nov. 2026", "pub": "2026-11-28T20:43:51+00:00"}, {"id": "3T4dmtu1QmE", "t": "URGENT : L'OUGANDA EST AUSSI NOTRE ENNEMI. IL FAUT LES ARRESTATIONS !!", "d": "2:00:26", "v": "48K", "p": "27 nov. 2026", "pub": "2026-11-27T20:44:27+00:00"}, {"id": "4SrCjt8IK00", "t": "URGENT : EST-CE QUE LE CONGO A ATTEINT SA LIGNE ROUGE ?", "d": "1:55:51", "v": "54K", "p": "26 nov. 2026", "pub": "2026-11-26T21:30:26+00:00"}, {"id": "XcsPj6T9Mlg", "t": "URGENT : IL N'Y AURA PAS DE DIALOGUE SELON LES SUPPLÉTIFS RWANDAIS !", "d": "2:18:16", "v": "60K", "p": "25 nov. 2026", "pub": "2026-11-25T22:00:03+00:00"}, {"id": "ulwsr5m7eCE", "t": "URGENT : POURQUOI MUHOOZI ENVOIE UN SIGNAL JAUNE À TSHISEKEDI !", "d": "2:15:01", "v": "61K", "p": "24 nov. 2026", "pub": "2026-11-24T21:54:50+00:00"}, {"id": "4Bn6IgrVF-U", "t": "URGENT : LE COMPLOT DE L'IMPRODUCTION DÉTRUIT LE CONGOLAIS !", "d": "2:31:21", "v": "41K", "p": "23 nov. 2026", "pub": "2026-11-23T22:02:33+00:00"}, {"id": "Coi-adGSlaw", "t": "URGENT : QUE CACHE LA RENCONTRE ENTRE RUTO ET TSHISEKEDI CHEZ SASSOU ?", "d": "2:15:06", "v": "66K", "p": "22 nov. 2026", "pub": "2026-11-22T22:46:18+00:00"}, {"id": "vO8ufQ_6STQ", "t": "URGENT : FINALEMENT KABILA NE PARVIENT PLUS ET CHERCHE LE DIALOGUE !", "d": "2:15:36", "v": "66K", "p": "21 nov. 2026", "pub": "2026-11-21T21:33:25+00:00"}, {"id": "psNQ1FGgAqM", "t": "URGENT : LE M23 SERA LA CLEF DE LA MORT DE KAGAME ET KABILA !", "d": "2:08:01", "v": "59K", "p": "20 nov. 2026", "pub": "2026-11-20T21:34:07+00:00"}, {"id": "3xNmIPqiIvE", "t": "URGENT : COMMENT FAIRE POUR IMPOSER LA VISION DU CONGO ?", "d": "", "v": "51K", "p": "19 nov. 2026", "pub": "2026-11-19T22:02:15+00:00"}, {"id": "CD3GTFYf-xM", "t": "URGENT : LE GOUVERNEMENT QUI ARRIVE ! TSHISEKEDI AZA YUMA TEE !", "d": "1:29:52", "v": "79K", "p": "5 août 2025"}, {"id": "4Tf-ZICg5Ro", "t": "IL EST IMPÉRATIF DE REMPLACER LA CONSTITUTION !!!", "d": "1:47:16", "v": "49K", "p": "26 oct. 2024"}], "articles": [{"k": "Article", "t": "Pourquoi parler d'une nouvelle constitution ?", "b": "Résumé écrit de la série d'émissions d'octobre 2024 sur la constitution : les arguments présentés, les questions du public et les points à suivre.\n\nRemplacez ce texte par votre article.", "date": "2026-12-03"}, {"k": "Idée", "t": "Un changement de mentalité commence par chacun", "b": "Une idée courte à partager avec la communauté, à discuter en commentaire ou dans la prochaine émission.\n\nRemplacez ce texte par votre idée.", "date": "2026-12-03"}], "gallery": [], "settings": {"messagesApi": "https://kxmyppdibmspgntztpyy.supabase.co/functions/v1"}}</script>
@@ -442,46 +445,52 @@ $('#cform').addEventListener('submit',async e=>{e.preventDefault();if(!msgApi())
   $('#cSend').disabled=true;$('#cok').textContent='Envoi…';
   try{const r=await fetch(msgApi()+'/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json().catch(()=>({}));
-    if(r.ok){e.target.reset();
-      if(d.thread){try{localStorage.setItem(CK,d.thread)}catch(_){}chatFab();$('#cok').textContent='Merci ! Message envoyé. La réponse arrivera dans « Mes messages ».';openChat();}
-      else $('#cok').textContent='Merci ! Votre message a bien été envoyé.';}
+    if(r.ok){e.target.reset();$('#cok').textContent='Merci ! Votre message a bien été envoyé. KALONJI TV vous répondra par courriel ou WhatsApp.';if(adminTok())loadInbox();}
     else $('#cok').textContent=d.error||'Envoi impossible pour le moment. Réessayez plus tard.';}
   catch(err){$('#cok').textContent='Pas de connexion. Réessayez plus tard.';}
   finally{$('#cSend').disabled=false;}});
-/* discussion privée : le visiteur qui a écrit voit les réponses de KALONJI TV ici (bouton caché pour les autres) */
-const CK='ktv-chat';
-const chatT=()=>{try{return localStorage.getItem(CK)||''}catch(e){return ''}};
-const chatDlg=$('#chat');let chatTimer=null,chatLast='';
-const chatCall=async o=>{const r=await fetch(msgApi()+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({t:chatT()},o))});
-  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'Erreur');e.status=r.status;throw e;}return d;};
+/* « Mes messages » : réservé à l'admin connecté sur cet appareil (invisible pour les visiteurs) */
+const adminTok=()=>{try{return localStorage.getItem('ktv-stay')||''}catch(e){return ''}};
+const chatDlg=$('#chat');let IM=[],iOpen=null;
+const aCall=async b=>{const r=await fetch(msgApi()+'/messages-admin',{method:'POST',headers:{'Authorization':'Bearer '+adminTok(),'Content-Type':'application/json'},body:JSON.stringify(b)});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||('Erreur '+r.status));e.status=r.status;throw e;}return d;};
 const cWhen=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
-const drawChat=d=>{const items=[{sender:'visitor',body:d.first.body,created_at:d.first.created_at}].concat(d.replies||[]);
-  const k=JSON.stringify(items.map(x=>x.created_at+x.sender));if(k===chatLast)return;chatLast=k;
-  const log=$('#clog');
-  log.innerHTML=items.map(x=>`<div class="bub ${x.sender==='admin'?'them':'me'}">${x.sender==='admin'?'<b>KALONJI TV</b>':''}${esc(x.body)}<small>${esc(cWhen(x.created_at))}</small></div>`).join('')
-    +((d.replies||[]).some(x=>x.sender==='admin')?'':'<p class="note" style="text-align:center">Message reçu ✓ La réponse de KALONJI TV apparaîtra ici.</p>');
-  log.scrollTop=log.scrollHeight;};
 const setBadge=n=>{$('#chatBadge').textContent=n||'';$('#chatBadge').hidden=!n;};
-const chatFab=()=>{$('#chatFab').hidden=!(chatT()&&msgApi());};
-const chatGone=()=>{try{localStorage.removeItem(CK)}catch(_){}chatFab();setBadge(0);if(chatDlg.open)chatDlg.close();};
-const chatRefresh=async seen=>{if(!chatT()||!msgApi())return;
-  try{const d=await chatCall({action:'get',seen:!!seen});if(seen)drawChat(d);else setBadge(d.unread);}
-  catch(e){if(e.status===404)chatGone();else if(seen&&!chatLast)$('#clog').innerHTML='<p class="note">Pas de connexion pour le moment. Réessayez plus tard.</p>';}};
-const openChat=()=>{chatLast='';$('#clog').innerHTML='<p class="note">Chargement…</p>';$('#cErr').textContent='';setBadge(0);
-  if(!chatDlg.open)chatDlg.showModal();chatRefresh(true);clearInterval(chatTimer);chatTimer=setInterval(()=>{if(!document.hidden)chatRefresh(true)},20000);};
-$('#chatFab').addEventListener('click',openChat);
+const waNum=p=>{const d=String(p||'').replace(/[^\d]/g,'');return d.length>=8?d:'';};
+const drawInbox=()=>{iOpen=null;$('#cErr').textContent='';
+  $('#ibox').innerHTML=IM.length?'<ul class="ilist">'+IM.map((m,i)=>`<li class="iitem ${m.is_read?'':'new'}"><button type="button" data-io="${i}"><strong>${esc(m.name)}</strong> <small>· ${esc(m.kind)} · ${esc(cWhen(m.last_at||m.created_at))}${m.is_read?'':' · nouveau'}${m.replies?' · 💬 '+m.replies:''}</small><br>${esc(m.message.slice(0,110))}${m.message.length>110?'…':''}</button></li>`).join('')+'</ul>'
+    :'<p class="note">Aucun message pour l\'instant.</p>';};
+const loadInbox=async()=>{if(!adminTok()||!msgApi()){$('#chatFab').hidden=true;return;}
+  try{const d=await aCall({action:'list',view:'inbox'});IM=d.messages||[];setBadge(d.unread);$('#chatFab').hidden=false;if(chatDlg.open&&!iOpen)drawInbox();}
+  catch(e){if(e.status===401){$('#chatFab').hidden=true;if(chatDlg.open)chatDlg.close();}}};
+const drawThread=async m=>{try{const d=await aCall({action:'thread',id:m.id});if(iOpen!==m.id)return;
+    const items=[{sender:'visitor',body:m.message,created_at:m.created_at}].concat(d.replies||[]);
+    const log=$('#clog');log.innerHTML=items.map(x=>`<div class="bub ${x.sender==='admin'?'me':'them'}">${x.sender==='admin'?'':`<b>${esc(m.name)}</b>`}${esc(x.body)}<small>${x.sender==='admin'?'Vous · ':''}${esc(cWhen(x.created_at))}</small></div>`).join('');log.scrollTop=log.scrollHeight;}
+  catch(e){$('#clog').textContent='Impossible de charger : '+e.message;}};
+const openMsg=i=>{const m=IM[i];if(!m)return;iOpen=m.id;$('#cErr').textContent='';const wa=waNum(m.phone);
+  $('#ibox').innerHTML=`<button class="cforget" type="button" id="iback">‹ Tous les messages</button>
+  <h4 style="margin:4px 0 2px">${esc(m.name)} <small style="color:var(--mut);font-weight:400">· ${esc(m.kind)}</small></h4>
+  <p class="note">${[m.email,m.phone].filter(Boolean).map(esc).join(' · ')}</p>
+  <div class="clog" id="clog"><p class="note">Chargement…</p></div>
+  <textarea id="cIn" rows="3" maxlength="5000" placeholder="Votre réponse à ${esc(m.name)}…" aria-label="Votre réponse"></textarea>
+  <div class="ract">${m.email?'<button class="btn gold" type="button" data-send="mail">Répondre par courriel</button>':''}${wa?'<button class="btn gold" type="button" data-send="wa">Répondre par WhatsApp</button>':''}</div>
+  <p class="note">La réponse s'ouvre dans votre application, prête à envoyer, et reste ici dans l'historique.</p>`;
+  drawThread(m);
+  if(!m.is_read)aCall({action:'update',id:m.id,is_read:true}).then(()=>{m.is_read=true;loadInbox();}).catch(()=>{});};
+$('#ibox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.io!=null){openMsg(+b.dataset.io);return;}
+  if(b.id==='iback'){drawInbox();loadInbox();return;}
+  if(b.dataset.send){const m=IM.find(x=>x.id===iOpen),v=$('#cIn').value.trim();if(!m)return;
+    if(!v){$('#cErr').textContent='Écrivez votre réponse.';return;}
+    const url=b.dataset.send==='mail'
+      ?`mailto:${m.email}?subject=${encodeURIComponent('Re : votre message à KALONJI TV')}&body=${encodeURIComponent(v)}`
+      :`https://wa.me/${waNum(m.phone)}?text=${encodeURIComponent(v)}`;
+    if(b.dataset.send==='mail')location.href=url;else window.open(url,'_blank','noopener');
+    aCall({action:'reply',id:m.id,body:v}).then(()=>{$('#cIn').value='';$('#cErr').textContent='Réponse gardée dans l\'historique ✓';drawThread(m);}).catch(err=>{$('#cErr').textContent='Historique non enregistré : '+err.message;});}});
+$('#chatFab').addEventListener('click',()=>{drawInbox();if(!chatDlg.open)chatDlg.showModal();loadInbox();});
 $('#chatX').addEventListener('click',()=>chatDlg.close());
-chatDlg.addEventListener('close',()=>clearInterval(chatTimer));
-$('#cchat').addEventListener('submit',async e=>{e.preventDefault();const v=$('#cIn').value.trim();if(!v)return;
-  $('#cGo').disabled=true;$('#cErr').textContent='';
-  try{const d=await chatCall({action:'send',body:v,seen:true});$('#cIn').value='';drawChat(d);}
-  catch(err){if(err.status===404)chatGone();else $('#cErr').textContent=err.message||'Envoi impossible.';}
-  finally{$('#cGo').disabled=false;}});
-$('#cIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#cchat').requestSubmit();}});
-$('#chatForget').addEventListener('click',e=>{const b=e.currentTarget;
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toucher encore pour confirmer';setTimeout(()=>{b.dataset.sure='';b.textContent='Effacer cette discussion de cet appareil'},4000);return;}
-  chatGone();});
-chatFab();chatRefresh(false);setInterval(()=>{if(!document.hidden&&!chatDlg.open)chatRefresh(false)},120000);
+loadInbox();setInterval(()=>{if(!document.hidden&&!(chatDlg.open&&iOpen))loadInbox();},60000);
+try{localStorage.removeItem('ktv-chat')}catch(e){}
 /* application : installation Android / iPhone + hors connexion */
 const inst=$('#inst');let deferred=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
