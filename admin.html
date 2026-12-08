@@ -66,6 +66,15 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 .msg .ct{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;font-size:15px}
 .msg .body{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 4px;line-height:1.55}
 .msg .actions{margin-top:10px}
+.msg .chatn{font-size:13px;color:var(--gold);font-weight:700}
+.thread{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.tlog{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding:2px}
+.bub{max-width:85%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.bub small{display:block;font-size:12px;opacity:.7;margin-top:3px}
+.bub.me{align-self:flex-end;background:var(--gold);color:#111;border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:#111a33;border:1px solid var(--line);border-bottom-left-radius:4px}
+.treply{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.treply textarea{flex:1;min-height:56px}
 .mfilter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .mfilter button[aria-pressed=true]{background:var(--gold);color:#111;box-shadow:none}
 .soc{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin-bottom:8px}
@@ -365,26 +374,42 @@ const fmtDate=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{day:'numeri
 const waLink=p=>{const d=String(p||'').replace(/[^\d]/g,'');return d.length>=8?'https://wa.me/'+d:null;};
 const drawMsgs=()=>{$('#mList').innerHTML=M.length?M.map((m,i)=>{const wa=waLink(m.phone);
   const subj=encodeURIComponent('Re : votre message à KALONJI TV');
-  return `<li class="msg ${m.is_read?'':'unread'}" style="display:block"><div class="hd"><span class="tag">${esc(m.kind)}</span><strong>${esc(m.name)}</strong><small>${esc(fmtDate(m.created_at))}${m.is_read?'':' · nouveau'}</small></div>
+  return `<li class="msg ${m.is_read?'':'unread'}" style="display:block"><div class="hd"><span class="tag">${esc(m.kind)}</span><strong>${esc(m.name)}</strong><small>${esc(fmtDate(m.last_at||m.created_at))}${m.is_read?'':' · nouveau'}</small>${m.replies?`<span class="chatn">💬 ${m.replies} dans la discussion</span>`:''}</div>
   <div class="ct">${m.email?`<a href="mailto:${esc(m.email)}?subject=${subj}">${esc(m.email)}</a>`:''}${m.phone?`<span>${esc(m.phone)}</span>${wa?` <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:''}</div>
   <div class="body">${esc(m.message)}</div>
-  <div class="actions">${m.email?`<a class="btn sm" href="mailto:${esc(m.email)}?subject=${subj}">Répondre</a>`:''}
+  <div class="actions">${m.chat?`<button class="btn sm" data-mchat="${i}" type="button" aria-expanded="${openTh===m.id}">${openTh===m.id?'Fermer la discussion':'Discussion / répondre'}</button>`:''}${m.email?`<a class="btn ${m.chat?'ghost ':''}sm" href="mailto:${esc(m.email)}?subject=${subj}">${m.chat?'Courriel':'Répondre'}</a>`:''}
   <button class="btn ghost sm" data-mread="${i}" type="button">${m.is_read?'Marquer non lu':'Marquer lu'}</button>
   <button class="btn ghost sm" data-march="${i}" type="button">${m.archived?'Désarchiver':'Archiver'}</button>
-  <button class="btn danger sm" data-mdel="${i}" type="button">Supprimer</button></div></li>`;}).join('')
+  <button class="btn danger sm" data-mdel="${i}" type="button">Supprimer</button></div>${openTh===m.id?`<div class="thread" data-th="${esc(m.id)}"><div class="tlog">Chargement…</div><div class="treply"><textarea data-tin="${i}" maxlength="5000" placeholder="Votre réponse à ${esc(m.name)}…" aria-label="Votre réponse"></textarea><button class="btn" data-tsend="${i}" type="button">Envoyer</button></div><p class="help" style="font-size:13px;margin:6px 0 0">La personne voit la réponse sur le site, dans « Mes messages », sur l'appareil d'où elle a écrit.</p></div>`:''}</li>`;}).join('')
   :`<li class="empty">${mView==='archived'?'Aucun message archivé.':mView==='unread'?'Aucun message non lu.':'Aucun message pour l\'instant.'}</li>`;};
-const loadMsgs=async()=>{try{const d=await mCall({action:'list',view:mView});M=d.messages||[];
+let openTh=null;
+const drawThread=async m=>{const box=document.querySelector(`[data-th="${CSS.escape(m.id)}"] .tlog`);if(!box)return;
+  try{const d=await mCall({action:'thread',id:m.id});
+    const items=[{sender:'visitor',body:m.message,created_at:m.created_at}].concat(d.replies||[]);
+    const seen=d.visitor_seen_at?Date.parse(d.visitor_seen_at):0;
+    box.innerHTML=items.map(x=>`<div class="bub ${x.sender==='admin'?'me':'them'}">${esc(x.body)}<small>${x.sender==='admin'?'Vous':esc(m.name)} · ${esc(fmtDate(x.created_at))}${x.sender==='admin'?(Date.parse(x.created_at)<=seen?' · vu':''):''}</small></div>`).join('');
+    box.scrollTop=box.scrollHeight;}
+  catch(e){box.textContent='Impossible de charger la discussion : '+e.message;}};
+const loadMsgs=async()=>{if(document.activeElement&&document.activeElement.matches('[data-tin]')&&document.activeElement.value.trim())return;
+  try{const d=await mCall({action:'list',view:mView});M=d.messages||[];
     $('#mCount').textContent=`· ${d.unread} non lu${d.unread>1?'s':''} sur ${d.total}`;
-    $('#mBadge').textContent=d.unread;$('#mBadge').classList.toggle('hidden',!d.unread);drawMsgs();}
+    $('#mBadge').textContent=d.unread;$('#mBadge').classList.toggle('hidden',!d.unread);drawMsgs();
+    const om=M.find(x=>x.id===openTh);if(om)drawThread(om);}
   catch(e){$('#mList').innerHTML=`<li class="empty">${e.status===401?'Accès refusé par la base de messages (vérifiez GITHUB_REPO).':'Impossible de charger les messages : '+esc(e.message)}</li>`;}};
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{mView=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#mList').innerHTML='<li class="empty">Chargement…</li>';loadMsgs();}));
 $('#mRefresh').addEventListener('click',()=>busy(null,loadMsgs));
 $('#mList').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.mchat!=null){const m=M[+t.dataset.mchat];openTh=openTh===m.id?null:m.id;drawMsgs();
+    if(openTh){drawThread(m);const ta=document.querySelector(`[data-tin="${t.dataset.mchat}"]`);ta&&ta.focus();
+      if(!m.is_read)mCall({action:'update',id:m.id,is_read:true}).then(()=>{m.is_read=true;loadMsgs();}).catch(()=>{});}return;}
+  if(t.dataset.tsend!=null){const m=M[+t.dataset.tsend],ta=document.querySelector(`[data-tin="${t.dataset.tsend}"]`),v=ta.value.trim();
+    if(!v){say('Écrivez votre réponse.',1);return;}
+    busy(t,async()=>{await mCall({action:'reply',id:m.id,body:v});ta.value='';await loadMsgs();say('Réponse envoyée ✓');});return;}
   if(t.dataset.mread!=null){const m=M[+t.dataset.mread];busy(t,async()=>{await mCall({action:'update',id:m.id,is_read:!m.is_read});await loadMsgs();});}
   if(t.dataset.march!=null){const m=M[+t.dataset.march];busy(t,async()=>{await mCall({action:'update',id:m.id,archived:!m.archived,is_read:true});await loadMsgs();say(m.archived?'Message remis dans la boîte de réception.':'Message archivé.');});}
   if(t.dataset.mdel!=null){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Supprimer'},4000);return;}
     const m=M[+t.dataset.mdel];busy(t,async()=>{await mCall({action:'delete',id:m.id});await loadMsgs();say('Message supprimé.');});}});
-setInterval(()=>{if(token&&mApi()&&!document.hidden)loadMsgs();},120000);
+setInterval(()=>{if(token&&mApi()&&!document.hidden)loadMsgs();},60000);
 
 /* ---- DIRECT ---- */
 const fmtWhen=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}};

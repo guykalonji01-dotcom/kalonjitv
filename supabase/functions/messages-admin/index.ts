@@ -51,8 +51,8 @@ Deno.serve(async (req) => {
   switch (b.action) {
     case "list": {
       const view = String(b.view ?? "inbox");
-      let q = db.from("messages").select("id, created_at, name, email, phone, kind, message, is_read, archived")
-        .order("created_at", { ascending: false }).limit(200);
+      let q = db.from("messages").select("id, created_at, last_at, name, email, phone, kind, message, is_read, archived, thread_hash, chat_replies(count)")
+        .order("last_at", { ascending: false }).limit(200);
       q = view === "archived" ? q.eq("archived", true) : q.eq("archived", false);
       if (view === "unread") q = q.eq("is_read", false);
       const { data, error } = await q;
@@ -60,7 +60,26 @@ Deno.serve(async (req) => {
       const { count: unread } = await db.from("messages").select("id", { count: "exact", head: true })
         .eq("archived", false).eq("is_read", false);
       const { count: total } = await db.from("messages").select("id", { count: "exact", head: true });
-      return json({ messages: data, unread: unread ?? 0, total: total ?? 0 }, 200, origin);
+      const messages = (data ?? []).map(({ thread_hash, chat_replies, ...m }: Record<string, unknown>) => ({
+        ...m, chat: !!thread_hash, replies: (chat_replies as { count: number }[] | null)?.[0]?.count ?? 0,
+      }));
+      return json({ messages, unread: unread ?? 0, total: total ?? 0 }, 200, origin);
+    }
+    case "thread": {
+      if (!id) return json({ error: "id manquant" }, 400, origin);
+      const { data, error } = await db.from("chat_replies").select("id, created_at, sender, body")
+        .eq("message_id", id).order("created_at", { ascending: true }).limit(500);
+      if (error) return json({ error: error.message }, 500, origin);
+      const { data: m } = await db.from("messages").select("visitor_seen_at").eq("id", id).maybeSingle();
+      return json({ replies: data, visitor_seen_at: m?.visitor_seen_at ?? null }, 200, origin);
+    }
+    case "reply": {
+      const body = typeof b.body === "string" ? b.body.trim().slice(0, 5000) : "";
+      if (!id || !body) return json({ error: "Message vide" }, 400, origin);
+      const { error } = await db.from("chat_replies").insert({ message_id: id, sender: "admin", body });
+      if (error) return json({ error: error.message }, 500, origin);
+      await db.from("messages").update({ last_at: new Date().toISOString(), is_read: true }).eq("id", id);
+      return json({ ok: true }, 200, origin);
     }
     case "update": {
       if (!id) return json({ error: "id manquant" }, 400, origin);

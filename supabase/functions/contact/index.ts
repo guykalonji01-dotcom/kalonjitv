@@ -54,12 +54,16 @@ Deno.serve(async (req) => {
     if ((count ?? 0) >= 3) return json({ error: "Trop de messages envoyés. Réessayez dans quelques minutes." }, 429, origin);
   }
 
+  // clé secrète de la discussion : gardée par le navigateur du visiteur, seule son empreinte est en base
+  const raw = crypto.getRandomValues(new Uint8Array(32));
+  const thread = btoa(String.fromCharCode(...raw)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const { error } = await db.from("messages").insert({
     name, email: email || null, phone: phone || null, kind, message, ip_hash: ipHash,
+    thread_hash: await sha256(thread),
   });
   if (error) {
     console.error("insert", error);
     return json({ error: "Envoi impossible pour le moment." }, 500, origin);
   }
-  return json({ ok: true }, 200, origin);
+  return json({ ok: true, thread }, 200, origin);
 });

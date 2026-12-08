@@ -21,3 +21,20 @@ create index if not exists messages_ip_hash_idx on public.messages (ip_hash, cre
 -- « messages-admin » (clé service, côté serveur) y accèdent.
 alter table public.messages enable row level security;
 revoke all on public.messages from anon, authenticated;
+
+-- Discussion privée visiteur ↔ admin (ajouté le 7 déc. 2026)
+alter table public.messages add column if not exists thread_hash text,
+  add column if not exists last_at timestamptz not null default now(),
+  add column if not exists visitor_seen_at timestamptz not null default now();
+create unique index if not exists messages_thread_hash_idx on public.messages (thread_hash) where thread_hash is not null;
+create index if not exists messages_last_at_idx on public.messages (last_at desc);
+create table if not exists public.chat_replies (
+  id uuid primary key default gen_random_uuid(),
+  message_id uuid not null references public.messages(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  sender text not null check (sender in ('admin','visitor')),
+  body text not null check (char_length(body) between 1 and 5000)
+);
+create index if not exists chat_replies_message_idx on public.chat_replies (message_id, created_at);
+alter table public.chat_replies enable row level security;
+revoke all on public.chat_replies from anon, authenticated;
