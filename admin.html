@@ -101,7 +101,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
     <input type="text" name="username" autocomplete="username" value="guykalonji01-dotcom" hidden>
     <label for="tok">Clé d'accès GitHub</label>
     <input id="tok" name="password" type="password" autocomplete="current-password" placeholder="github_pat_…">
-    <p class="help" style="margin:8px 0 0;font-size:14px">Astuce : quand votre téléphone ou navigateur propose d'enregistrer le mot de passe, acceptez. Il remplira la clé pour vous la prochaine fois.</p>
+    <p class="help" style="margin:8px 0 0;font-size:14px">Une seule fois : ensuite, cet appareil reste connecté et ne redemande plus rien, jusqu'à ce que vous touchiez « Se déconnecter ».</p>
     <div class="actions"><button class="btn" id="connect" type="submit">Se connecter</button></div>
     </form>
     <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Comment obtenir la clé (une seule fois)</summary>
@@ -302,23 +302,24 @@ const unlockToken=async(pin,box)=>new TextDecoder().decode(await crypto.subtle.d
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const pinBox=()=>{try{return JSON.parse(store.get('ktv-pin')||'null')}catch(e){return null}};
 const show=id=>['#pinbox','#login','#pinset','#app'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
-const opened=()=>{show('#app');$('#logout').classList.remove('hidden');$('#chgpin').classList.remove('hidden');renderAll();};
+const opened=()=>{show('#app');$('#logout').classList.remove('hidden');renderAll();};
+/* connexion mémorisée : la clé reste sur cet appareil jusqu'à « Se déconnecter » */
+const remember=()=>{store.set('ktv-stay',token);store.del('ktv-pin');store.del('ktv-pin-try');};
 
 $('#tokform').addEventListener('submit',e=>{e.preventDefault();busy(null,async()=>{
   token=$('#tok').value.trim();if(!token){say('Collez votre clé d\'accès.',1);return;}
   try{await start();}catch(e){token='';say(e.status===401||e.status===404?'Clé invalide ou sans accès au dépôt kalonjitv.':e.message,1);return;}
-  store.set('ktv-pin-try','0');
-  if(pinBox())opened();else{show('#pinset');$('#p1').focus();}
-  say('Connecté.');});});
+  remember();$('#tok').value='';opened();
+  say('Connecté ✓ Cet appareil restera connecté.');});});
 $('#pinform').addEventListener('submit',e=>{e.preventDefault();busy(null,async()=>{
   const box=pinBox();if(!box){show('#login');return;}
   try{token=await unlockToken($('#pin').value,box);}catch(err){
     const n=(+store.get('ktv-pin-try')||0)+1;store.set('ktv-pin-try',String(n));$('#pin').value='';
     if(n>=5){store.del('ktv-pin');store.del('ktv-pin-try');show('#login');say('Trop d\'essais : le code est effacé. Reconnectez-vous avec la clé GitHub.',1);}
     else say(`Code incorrect (${5-n} essai${5-n>1?'s':''} restant${5-n>1?'s':''}).`,1);return;}
-  store.set('ktv-pin-try','0');$('#pin').value='';
+  $('#pin').value='';
   try{await start();}catch(err){token='';say(err.status===401?'La clé GitHub a expiré : reconnectez-vous avec une nouvelle clé.':err.message,1);show('#login');return;}
-  opened();});});
+  remember();opened();say('Connecté ✓ Le code ne sera plus demandé sur cet appareil.');});});
 $('#forget').addEventListener('click',()=>{store.del('ktv-pin');store.del('ktv-pin-try');show('#login');say('Code effacé de cet appareil.');});
 $('#useKey').addEventListener('click',()=>{show('#login');$('#tok').focus();});
 $('#pinSave').addEventListener('click',()=>busy(null,async()=>{
@@ -329,10 +330,15 @@ $('#pinSave').addEventListener('click',()=>busy(null,async()=>{
   $('#p1').value=$('#p2').value='';opened();say('Code enregistré ✓ La prochaine fois, entrez seulement ce code.');}));
 $('#pinLater').addEventListener('click',opened);
 $('#chgpin').addEventListener('click',()=>{show('#pinset');$('#p1').focus();});
-$('#logout').addEventListener('click',()=>{token='';location.reload();});
+$('#logout').addEventListener('click',()=>{store.del('ktv-stay');store.del('ktv-pin');store.del('ktv-pin-try');token='';location.reload();});
 /* au chargement : code court si présent, sinon clé */
 store.del('ktv-admin');try{sessionStorage.removeItem('ktv-admin')}catch(e){}
-if(pinBox()){show('#pinbox');setTimeout(()=>$('#pin').focus(),50);}
+const saved=store.get('ktv-stay');
+if(saved){token=saved;show('');say('Connexion…');
+  start().then(()=>{opened();$('#status').className='status';}).catch(e=>{token='';show('#login');
+    if(e.status===401||e.status===404){store.del('ktv-stay');say('La clé GitHub a expiré ou a été retirée : collez une nouvelle clé.',1);}
+    else say('Connexion impossible pour le moment. Vérifiez internet et rechargez la page.',1);});}
+else if(pinBox()){show('#pinbox');setTimeout(()=>$('#pin').focus(),50);}
 /* ---- onglets ---- */
 document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===t));
