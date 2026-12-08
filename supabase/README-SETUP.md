@@ -47,3 +47,7 @@ Espace admin → onglet **Messages** → coller l'adresse
 - Abonnements dans la table `public.push_subs` ; clés VAPID créées automatiquement par la fonction et gardées dans `public.push_config` (aucun accès public).
 - `pg_cron` appelle la fonction `youtube` chaque minute (tâche `ktv-live-check`) : dès qu'un nouveau direct est détecté, la fonction `push` envoie une seule notification par vidéo.
 - Dans l'admin, onglet ● Direct : nombre d'abonnés, notification envoyée avec « Afficher EN DIRECT », et envoi d'un message à tous les abonnés.
+
+## Presse écrite (fonction `press`)
+- Lit les flux RSS de Tribune Media Congo (rubriques `le-media-congo`, `afrique`, `monde-1`) et renvoie les 12 derniers articles ; résultat gardé 15 min (table `yt_cache`, clé `press`).
+- Réglages facultatifs : secrets `PRESS_URL` et `PRESS_SECTIONS`.

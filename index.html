@@ -148,6 +148,11 @@ button.ph{border:0;padding:0;cursor:zoom-in;font:inherit;text-align:start}
 .ph figcaption{position:absolute;left:6px;right:6px;bottom:6px;padding:8px 10px;font-size:13px;background:linear-gradient(transparent,#000c)}
 .ph.add{display:grid;place-items:center;border:2px dashed var(--gold);box-shadow:none;background:transparent;color:var(--gtext);cursor:pointer;font:700 15px Roboto,Arial,sans-serif}
 /* articles */
+.pbrand{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--blk);color:#fff;border:1px solid var(--gold);border-radius:12px;padding:18px 22px;margin:8px 0 18px}
+.pbrand strong{display:block;font:900 clamp(20px,3vw,28px) Roboto,Arial,sans-serif;letter-spacing:.04em;color:var(--gold)}
+.pbrand span{color:#d9d4c7;font-size:15px}
+.press .tv img{width:100%;height:100%;object-fit:cover;display:block;background:#111}
+#pgrid:empty{display:none}
 .arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}
 .art{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column}
 .art .tag{align-self:flex-start;font-size:13px;font-weight:700;background:var(--gold);color:var(--blk);padding:3px 10px;border-radius:999px;margin-bottom:12px}
@@ -249,7 +254,7 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
     KALONJI TV
   </a>
   <div class="links">
-    <a class="navlive" href="#direct">En direct</a><a href="#videos">Vidéos</a><a href="#coffre">Coffre vidéo</a><a href="#galerie">Galerie</a><a href="#articles">Articles &amp; idées</a><a href="#application">Application</a><a href="#apropos">À propos</a>
+    <a class="navlive" href="#direct">En direct</a><a href="#videos">Vidéos</a><a href="#coffre">Coffre vidéo</a><a href="#galerie">Galerie</a><a href="#articles">Articles &amp; idées</a><a href="#presse">Presse</a><a href="#application">Application</a><a href="#apropos">À propos</a>
   </div>
   <button class="lang bell" id="bell" type="button" hidden aria-label="Me prévenir des directs" title="Me prévenir des directs">🔔</button>
   <button class="lang" id="lang" type="button" aria-label="View the site in English">EN</button>
@@ -330,6 +335,13 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
   <h2>Articles &amp; idées</h2>
   <p class="lead">Des textes plus longs que les vidéos : analyses, propositions et réflexions à partager.</p>
   <div class="arts" id="arts"></div>
+</div></section>
+
+<section class="band press" id="presse"><div class="wrap">
+  <h2>Presse écrite</h2>
+  <div class="pbrand"><div><strong>TRIBUNE MEDIA CONGO</strong><span>La vérité du Congo, en temps réel.</span></div><a class="btn gold" href="https://www.tribunemediacongo.com/" target="_blank" rel="noopener">Lire Tribune Media Congo ›</a></div>
+  <p class="lead">Notre journal en ligne : actualités, analyses, société et culture sur le Congo, l'Afrique et le monde. Les derniers articles :</p>
+  <div class="grid" id="pgrid"></div>
 </div></section>
 
 <section class="band app" id="application"><div class="wrap two">
@@ -585,6 +597,13 @@ const pollLive=async()=>{
   if(markLive()||redraw){drawTop();drawVids();drawVault();}};
 drawLive();pollLive();setInterval(pollLive,90000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollLive();});
+/* presse écrite : derniers articles de Tribune Media Congo (fonction « press », mise à jour toutes les 15 min) */
+{const SEC={'le-media-congo':'Congo','afrique':'Afrique','monde-1':'Monde'};
+ const pd=iso=>{try{return new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+ const safe=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
+ const loadPress=()=>{if(!msgApi())return;fetch(msgApi()+'/press').then(r=>r.ok?r.json():null).then(d=>{const it=(d&&d.items||[]).filter(i=>safe(i.link)).slice(0,6);
+   $('#pgrid').innerHTML=it.map(i=>`<a class="vid" href="${esc(safe(i.link))}" target="_blank" rel="noopener"><div class="tv">${safe(i.image)?`<img loading="lazy" src="${esc(safe(i.image))}" alt="">`:''}</div><div class="meta"><div>${esc(i.title)}</div><small><span>${esc(SEC[i.section]||'Actualité')}</span> · ${esc(pd(i.date))}</small></div></a>`).join('');}).catch(()=>{});};
+ loadPress();setInterval(()=>{if(!document.hidden)loadPress();},15*60e3);}
 /* notifications « en direct » : cloche en haut du site ; chaque visiteur choisit de les recevoir (obligatoire sur téléphone) */
 {const bell=$('#bell'),toast=$('#ntoast');let tt=null;
  const can='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
@@ -678,6 +697,9 @@ const EN={
 'Répondre par courriel':'Reply by email','Répondre par WhatsApp':'Reply on WhatsApp','Écrivez votre réponse.':'Write your reply.',
 "La réponse s'ouvre dans votre application, prête à envoyer, et reste ici dans l'historique.":'The reply opens in your app, ready to send, and stays here in the history.',
 "Réponse gardée dans l'historique ✓":'Reply saved in the history ✓','Chargement…':'Loading…',
+'Presse':'Press','Presse écrite':'Our newspaper','La vérité du Congo, en temps réel.':'The truth about Congo, in real time.','Lire Tribune Media Congo ›':'Read Tribune Media Congo ›',
+"Notre journal en ligne : actualités, analyses, société et culture sur le Congo, l'Afrique et le monde. Les derniers articles :":'Our online newspaper: news, analysis, society and culture on Congo, Africa and the world. Latest articles:',
+'Afrique':'Africa','Monde':'World','Actualité':'News',
 'Me prévenir des directs':'Notify me when live','Ne plus me prévenir des directs':'Stop live alerts',"Installez l'application pour recevoir les alertes":'Install the app to get live alerts',
 'Notifications activées ✓ Vous serez prévenu à chaque direct.':"Notifications on ✓ You'll be alerted at every live show.",'Notifications désactivées.':'Notifications off.',
 'Les notifications sont bloquées : autorisez-les dans les réglages du navigateur.':'Notifications are blocked: allow them in your browser settings.',
